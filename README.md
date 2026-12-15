@@ -21,6 +21,8 @@ Analytics, tools and reports for **Dak in a Mattgian** in the **DALE!** league
 | Matchup odds | Win probability against any team, optionally blended with Yahoo projections |
 | Playoff odds | Monte Carlo of the 6-team bracket (seeds 1 and 2 on bye, no reseeding) |
 
+Dashboard: <https://areed145.github.io/dale-fantasy-analytics/> (built by `ffa site`).
+
 ## Quick start
 
 ```bash
@@ -83,6 +85,7 @@ repo's **Actions** tab with **Run workflow**.
 |---|---|---|
 | `waiver scan` | Tue 7 AM and Sat 8 AM Central | Scans free agents and waivers at every position, matches them to roster needs (players out, thin depth, weakest slot), sends a phone notification, and attaches the full list to the run |
 | `weekly backfill` | Tue 4 AM Central | Pulls every week through the current one, rebuilds the report as `reports/latest.md`, commits it, and notifies you |
+| `dashboard` | after each backfill or scan, and on data pushes | Rebuilds the static dashboard and publishes it to GitHub Pages |
 | `tests` | every push | `pytest` |
 
 ### Secrets

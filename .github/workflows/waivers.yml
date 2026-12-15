@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # commits data/synced/waivers_latest.json for the dashboard
 
 jobs:
   scan:
@@ -28,6 +28,13 @@ jobs:
         run: |
           ffa waivers --notify --out waivers.md
           cat waivers.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save scan for the dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/synced/waivers_latest.json
+          git diff --cached --quiet || git commit -m "Waiver scan $(date -u +%F)"
+          git push
       - uses: actions/upload-artifact@v4
         with:
           name: waivers

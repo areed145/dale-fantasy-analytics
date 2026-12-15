@@ -39,6 +39,8 @@ def _main(argv: list[str] | None = None) -> int:
     iw = sub.add_parser("import-web", help="Import CSVs from scripts/yahoo_web_scrape.js")
     iw.add_argument("matchups_csv")
     iw.add_argument("rosters_csv")
+    sg = sub.add_parser("site", help="Build the static HTML dashboard")
+    sg.add_argument("--out", default="_site")
     sub.add_parser("odds", help="Print playoff odds")
     w = sub.add_parser("waivers", help="Scan free agents and waivers (read-only)")
     w.add_argument("--notify", action="store_true", help="Send a push notification via ntfy")
@@ -66,6 +68,12 @@ def _main(argv: list[str] | None = None) -> int:
             print(build())
         else:
             print(f"Wrote {write()}")
+    elif a.cmd == "site":
+        from pathlib import Path
+
+        from .site import build as build_site
+        for p in build_site(Path(a.out)):
+            print(f"Wrote {p}")
     elif a.cmd == "import-web":
         from pathlib import Path
 
@@ -85,6 +93,14 @@ def _main(argv: list[str] | None = None) -> int:
             Path(a.out).parent.mkdir(parents=True, exist_ok=True)
             Path(a.out).write_text(f"# {title}\n\n```\n{body}\n```\n\n## All available\n\n"
                                    + md_table(available.sort_values(["position", "rank"])[cols]) + "\n")
+        import datetime as _dt
+        import json as _json
+
+        from .config import SYNC_DIR
+        SYNC_DIR.mkdir(parents=True, exist_ok=True)
+        (SYNC_DIR / "waivers_latest.json").write_text(_json.dumps({
+            "scanned": f"{_dt.datetime.now():%a %b %d, %Y}", "title": title, "needs": needs,
+            "pickups": pickups.fillna("").to_dict(orient="records")}, indent=1, default=str))
         if a.notify:
             send(title, body)
     elif a.cmd in ("odds", "matchup"):

@@ -7,3 +7,4 @@ __pycache__/
 .ffa/
 token*.json
 data/raw/
+_site/
