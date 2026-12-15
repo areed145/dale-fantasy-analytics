@@ -1,7 +1,7 @@
 """Static HTML dashboard (GitHub Pages). `ffa site --out _site` writes four pages.
 
 Layout follows the "DALE! analytics UI mockups" canvas. The frame (warm neutrals,
-DM Sans, hairline header, strip back to areed145.github.io) is shared with the other
+DM Sans, hairline header, "All projects" link back to areed145.github.io) is shared with the other
 areed145 project sites; DALE! keeps its own accents: the amber D! mark, blue for
 beat-projection and orange for missed-projection (validated as a CVD-safe pair).
 """
@@ -28,12 +28,10 @@ body{margin:0;background:#F6F5F3;font-family:'DM Sans',system-ui,sans-serif;colo
 a{color:#1D4ED8}a:hover{color:#1E3A8A}
 h1,h2,.brand{letter-spacing:-.015em}
 header{background:#F6F5F3;color:#1C1917;border-bottom:1px solid #E4E1DC}
-.home{border-bottom:1px solid #E4E1DC;font-size:13px}
-.home div{max-width:1280px;margin:0 auto;padding:7px 32px}
-.home a{display:inline-flex;align-items:center;gap:8px;color:#6F6A65;text-decoration:none}
-.home a:hover{color:#1C1917}
-.home .mk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#1C1917;color:#F6F5F3;font:700 10px/1 'JetBrains Mono',monospace}
-.home b{color:#1C1917}
+.home{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;margin-left:-16px;border-radius:999px;color:#6F6A65;text-decoration:none;font-weight:500;font-size:14px}
+.home:hover{color:#1C1917;background:#EFEDE9}
+.home svg{width:15px;height:15px;fill:currentColor}
+@media (max-width:1100px){.home span{display:none}.home{padding:9px}}
 .bar{max-width:1280px;margin:0 auto;padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:24px}
 .logo{width:32px;height:32px;border-radius:8px;background:#F59E0B;color:#0B1B3A;display:flex;align-items:center;justify-content:center;font-weight:700}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
@@ -80,7 +78,7 @@ select{min-height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px 
 details summary{cursor:pointer;font-size:14px;color:#1D4ED8;margin-top:12px}
 svg text{font-family:'DM Sans',system-ui,sans-serif}
 footer{max-width:1280px;margin:0 auto;padding:0 32px 32px;font-size:13px;color:#6F6A65}
-@media (max-width:640px){.bar,main,.home div{padding-left:16px;padding-right:16px}h1{font-size:26px}.two{grid-template-columns:1fr}}
+@media (max-width:640px){.bar,main{padding-left:16px;padding-right:16px}h1{font-size:26px}.two{grid-template-columns:1fr}}
 """
 
 
@@ -107,10 +105,10 @@ def page(fname: str, title: str, body: str, ctx: dict, script: str = "") -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · DALE! analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head>
-<body><div class="home"><div><a href="https://areed145.github.io/"><span class="mk">AR</span><b>areed145</b><span>/</span><span>All projects</span></a></div></div>
-<header><div class="bar"><div class="brand"><div class="logo" aria-hidden="true">D!</div>DALE! analytics</div>
+<body><header><div class="bar"><div class="brand"><div class="logo" aria-hidden="true">D!</div>DALE! analytics</div>
+<a class="home" href="https://areed145.github.io/" title="All of areed145's projects" aria-label="All projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>All projects</span></a>
 <nav aria-label="Main">{nav}</nav>
 <div class="meta">{escape(ctx['team_name'])} · Read-only · Data through week {ctx['through']}</div></div></header>
 <main>{body}</main>
