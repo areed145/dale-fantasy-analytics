@@ -135,3 +135,9 @@ tests/               pytest, with Yahoo-shaped JSON fixtures
 - Weekly start/sit helper using matchup and recent form
 - Head-to-head history and rivalry tables across seasons
 - HTML dashboard with charts
+
+---
+
+Part of [Adam Reeder's projects](https://areed145.github.io/) · [CV](https://areed145.github.io/cv/)
+
+Licensed under the [MIT License](LICENSE).
