@@ -1,9 +1,9 @@
 """Static HTML dashboard (GitHub Pages). `ffa site --out _site` writes four pages.
 
-Layout follows the "DALE! analytics UI mockups" canvas. The frame (warm neutrals,
-DM Sans, hairline header, "All projects" link back to areed145.github.io) is shared with the other
-areed145 project sites; DALE! keeps its own accents: the amber D! mark, blue for
-beat-projection and orange for missed-projection (validated as a CVD-safe pair).
+Colours match areed145.github.io: warm neutrals and a blue accent in light mode, Grafana's
+Synthwave palette (navy, hot pink accent) in dark mode. The page follows the saved theme from the
+home page (localStorage "theme", same origin) or the system setting. Beat / missed projection stay
+a blue / orange pair, which reads for colour-blind viewers in both modes.
 """
 from __future__ import annotations
 
@@ -19,65 +19,71 @@ from . import data
 from .analytics import league, lineup, playoffs, team
 from .config import DATA_DIR, LEAGUE
 
-BLUE, ORANGE, INK, MUTED, LINE = "#1D4ED8", "#C2410C", "#1C1917", "#6F6A65", "#E4E1DC"
+# CSS custom properties, so charts follow the light/dark theme. SVG takes them through style="".
+BLUE, ORANGE, INK, MUTED, LINE = "var(--pos)", "var(--neg)", "var(--ink)", "var(--muted)", "var(--line)"
 PAGES = [("index.html", "This week"), ("players.html", "Players"), ("league.html", "League"), ("waivers.html", "Waivers")]
 
 CSS = """
+:root{--bg:#F6F5F3;--card:#fff;--ink:#1C1917;--muted:#6F6A65;--line:#E4E1DC;--chip:#EFEDE9;--head:#FAF9F7;
+--accent:#0063DC;--accent-soft:#E6EFFC;--us:#EFF6FF;--field:#CBD5E1;--pos:#1D4ED8;--neg:#C2410C;--tick:#9CA3AF;--on-accent:#fff;color-scheme:light}
+:root[data-theme=dark]{--bg:#1A1A2E;--card:#16213E;--ink:#E0E0E0;--muted:#A9A9BD;--line:#3A2347;--chip:#0F3460;--head:#181E36;
+--accent:#FF1493;--accent-soft:#37183A;--us:#2A1838;--field:#3A2347;--pos:#1E90FF;--neg:#FF8B39;--tick:#6B6B85;--on-accent:#fff;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1A2E;--card:#16213E;--ink:#E0E0E0;--muted:#A9A9BD;--line:#3A2347;--chip:#0F3460;--head:#181E36;
+--accent:#FF1493;--accent-soft:#37183A;--us:#2A1838;--field:#3A2347;--pos:#1E90FF;--neg:#FF8B39;--tick:#6B6B85;--on-accent:#fff;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:#F6F5F3;font-family:'DM Sans',system-ui,sans-serif;color:#1C1917}
-a{color:#1D4ED8}a:hover{color:#1E3A8A}
+body{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,sans-serif;color:var(--ink)}
+a{color:var(--accent)}a:hover{color:var(--ink)}
 h1,h2,.brand{letter-spacing:-.015em}
-header{background:#F6F5F3;color:#1C1917;border-bottom:1px solid #E4E1DC}
-.home{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;margin-left:-16px;border-radius:999px;color:#6F6A65;text-decoration:none;font-weight:500;font-size:14px}
-.home:hover{color:#1C1917;background:#EFEDE9}
+header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+.home{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;margin-left:-16px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:500;font-size:14px}
+.home:hover{color:var(--ink);background:var(--chip)}
 .home img{width:20px;height:20px;border-radius:50%;display:block}
 @media (max-width:1100px){.home span{display:none}.home{padding:6px}}
 .bar{max-width:1280px;margin:0 auto;padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:24px}
-.logo{width:32px;height:32px;border-radius:8px;background:#F59E0B;color:#0B1B3A;display:flex;align-items:center;justify-content:center;font-weight:700}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
 nav{display:flex;flex-wrap:wrap;gap:4px;flex-grow:1}
-nav a{color:#6F6A65;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:14px}
-nav a:hover{color:#1C1917;background:#EFEDE9}
-nav a[aria-current]{color:#1D4ED8;background:#E6EFFC;font-weight:600}
-.meta{font-size:13px;color:#6F6A65}
+nav a{color:var(--muted);padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:14px}
+nav a:hover{color:var(--ink);background:var(--chip)}
+nav a[aria-current]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.meta{font-size:13px;color:var(--muted)}
 main{max-width:1280px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:24px}
-.eyebrow{font-size:13px;font-weight:600;color:#B45309;text-transform:uppercase;letter-spacing:.06em}
+.eyebrow{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
 h1{margin:4px 0 0;font-size:34px;line-height:1.15}
 h2{margin:0 0 4px;font-size:20px}
-.sub{font-size:14px;color:#6F6A65;margin:0 0 16px}
-.card{background:#fff;border:1px solid #E4E1DC;border-radius:16px;padding:24px}
+.sub{font-size:14px;color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px}
-.kpi .label{font-size:13px;color:#6F6A65}
+.kpi .label{font-size:13px;color:var(--muted)}
 .kpi .value{letter-spacing:-.02em;font-size:30px;font-weight:700;margin:4px 0}
-.kpi .note{font-size:13px;color:#6F6A65}
+.kpi .note{font-size:13px;color:var(--muted)}
 .scroll{overflow-x:auto}
 .t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
-.t th,.t td{padding:10px 12px;border-bottom:1px solid #E4E1DC;text-align:left;white-space:nowrap}
-.t thead th{font-size:12px;font-weight:600;color:#6F6A65;text-transform:uppercase;letter-spacing:.04em;background:#FAF9F7}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.t thead th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--head)}
 .t tbody tr:last-child td{border-bottom:0}
 .t .n{text-align:right;font-variant-numeric:tabular-nums}
-.us td{background:#EFF6FF;font-weight:600}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#EFEDE9;color:#374151}
-.pos{color:#1D4ED8;font-weight:600}.neg{color:#C2410C;font-weight:600}
+.us td{background:var(--us);font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--chip);color:var(--ink)}
+.pos{color:var(--pos);font-weight:600}.neg{color:var(--neg);font-weight:600}
 .matchup{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
 .side{flex:1 1 220px}.side .name{letter-spacing:-.015em;font-size:24px;font-weight:700}
 .prob{flex:2 1 320px}
 .probbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:8px 0}
-.legend{display:flex;gap:16px;font-size:13px;color:#6F6A65;flex-wrap:wrap;margin-bottom:8px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap;margin-bottom:8px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.filters button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font:inherit;font-size:14px;cursor:pointer}
-.filters button[aria-pressed=true]{background:#0B1B3A;color:#fff;border-color:#0B1B3A}
+.filters button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--field);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .bracket{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.round h3{font-size:13px;color:#6F6A65;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
-.game{border:1px solid #E4E1DC;border-radius:12px;margin-bottom:12px}
+.round h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.game{border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
 .game div{display:flex;justify-content:space-between;padding:10px 12px;font-size:14px}
-.game div+div{border-top:1px solid #E4E1DC}
-select{min-height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid #CBD5E1}
-details summary{cursor:pointer;font-size:14px;color:#1D4ED8;margin-top:12px}
+.game div+div{border-top:1px solid var(--line)}
+select,input{min-height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid var(--field);background:var(--card);color:var(--ink)}
+details summary{cursor:pointer;font-size:14px;color:var(--accent);margin-top:12px}
 svg text{font-family:'DM Sans',system-ui,sans-serif}
-footer{max-width:1280px;margin:0 auto;padding:0 32px 32px;font-size:13px;color:#6F6A65}
+footer{max-width:1280px;margin:0 auto;padding:0 32px 32px;font-size:13px;color:var(--muted)}
 @media (max-width:640px){.bar,main{padding-left:16px;padding-right:16px}h1{font-size:26px}.two{grid-template-columns:1fr}}
 """
 
@@ -103,11 +109,12 @@ def page(fname: str, title: str, body: str, ctx: dict, script: str = "") -> str:
     )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · DALE! analytics</title>
+<title>{escape(title)} · Fantasy analytics</title>
+<script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head>
-<body><header><div class="bar"><div class="brand"><div class="logo" aria-hidden="true">D!</div>DALE! analytics</div>
+<body><header><div class="bar"><div class="brand">Fantasy analytics</div>
 <a class="home" href="https://areed145.github.io/" title="All of areed145's projects" aria-label="All projects"><img src="https://areed145.github.io/assets/avatar.png" alt="" width="20" height="20"><span>All projects</span></a>
 <nav aria-label="Main">{nav}</nav>
 <div class="meta">{escape(ctx['team_name'])} · Read-only · Data through week {ctx['through']}</div></div></header>
@@ -138,8 +145,8 @@ def weekly_chart(weekly: pd.DataFrame) -> str:
     y = lambda v: pt + (h - pt - pb) * (1 - v / top)  # noqa: E731
     parts = [f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="Points and projection by week">']
     for gv in range(0, int(top) + 1, 25):
-        parts.append(f'<line x1="{pl}" x2="{w - pr}" y1="{y(gv):.1f}" y2="{y(gv):.1f}" stroke="{LINE}" stroke-width="1"/>'
-                     f'<text x="{pl - 8}" y="{y(gv) + 4:.1f}" font-size="12" fill="{MUTED}" text-anchor="end">{gv}</text>')
+        parts.append(f'<line x1="{pl}" x2="{w - pr}" y1="{y(gv):.1f}" y2="{y(gv):.1f}" style="stroke:{LINE}" stroke-width="1"/>'
+                     f'<text x="{pl - 8}" y="{y(gv) + 4:.1f}" font-size="12" style="fill:{MUTED}" text-anchor="end">{gv}</text>')
     for i, r in enumerate(weekly.itertuples()):
         cx = pl + sx * i + sx / 2
         col = BLUE if r.points >= r.projected else ORANGE
@@ -149,9 +156,9 @@ def weekly_chart(weekly: pd.DataFrame) -> str:
             f'<g><title>Week {r.week}: {r.points:.1f} points, projected {r.projected:.1f} ({r.points - r.projected:+.1f})</title>'
             f'<rect x="{cx - sx / 2:.1f}" y="{pt}" width="{sx:.1f}" height="{h - pt - pb}" fill="transparent"/>'
             f'<path d="M{cx - bw / 2:.1f},{y0:.1f} V{y1 + rad:.1f} q0,-{rad:.1f} {rad:.1f},-{rad:.1f} H{cx + bw / 2 - rad:.1f} '
-            f'q{rad:.1f},0 {rad:.1f},{rad:.1f} V{y0:.1f} Z" fill="{col}"/>'
-            f'<line x1="{cx - bw / 2 - 6:.1f}" x2="{cx + bw / 2 + 6:.1f}" y1="{y(r.projected):.1f}" y2="{y(r.projected):.1f}" stroke="{INK}" stroke-width="2"/>'
-            f'<text x="{cx:.1f}" y="{h - 10}" font-size="12" fill="{MUTED}" text-anchor="middle">W{r.week}</text></g>')
+            f'q{rad:.1f},0 {rad:.1f},{rad:.1f} V{y0:.1f} Z" style="fill:{col}"/>'
+            f'<line x1="{cx - bw / 2 - 6:.1f}" x2="{cx + bw / 2 + 6:.1f}" y1="{y(r.projected):.1f}" y2="{y(r.projected):.1f}" style="stroke:{INK}" stroke-width="2"/>'
+            f'<text x="{cx:.1f}" y="{h - 10}" font-size="12" style="fill:{MUTED}" text-anchor="middle">W{r.week}</text></g>')
     parts.append("</svg>")
     return "".join(parts)
 
@@ -166,7 +173,7 @@ def diverging_bars(items: list[tuple[str, float]], unit: str = "") -> str:
         rows.append(
             f'<div style="display:grid;grid-template-columns:72px 1fr 64px;align-items:center;gap:12px;font-size:14px" title="{escape(label)}: {v:+.2f}{unit}">'
             f'<div style="font-weight:600">{escape(label)}</div>'
-            f'<div style="position:relative;height:18px"><div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#9CA3AF"></div>'
+            f'<div style="position:relative;height:18px"><div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--tick)"></div>'
             f'<div style="position:absolute;left:{left:.1f}%;width:{wpct:.1f}%;top:2px;bottom:2px;background:{col};border-radius:4px"></div></div>'
             f'<div class="n" style="text-align:right">{signed(v, 2)}</div></div>')
     return f'<div style="display:flex;flex-direction:column;gap:10px">{"".join(rows)}</div>'
@@ -300,8 +307,8 @@ document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('clic
 <section class="card"><h2>Matchup odds</h2><p class="sub">Our chance to beat any team in one week, optionally blended with Yahoo projections.</p>
 <div style="display:flex;flex-direction:column;gap:12px;max-width:420px">
 <label>Opponent<br><select id="opp">{opts}</select></label>
-<label>Our projection (optional)<br><input id="mp" type="number" step="0.1" style="min-height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid #CBD5E1"></label>
-<label>Their projection (optional)<br><input id="op" type="number" step="0.1" style="min-height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid #CBD5E1"></label>
+<label>Our projection (optional)<br><input id="mp" type="number" step="0.1" ></label>
+<label>Their projection (optional)<br><input id="op" type="number" step="0.1" ></label>
 <div class="kpi"><div class="label">Chance we win</div><div class="value" id="wp">–</div></div></div></section></div>"""]
     script = f"""<script>
 const M={mjs}, ME="{team_id}";
