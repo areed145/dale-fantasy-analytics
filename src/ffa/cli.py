@@ -19,6 +19,15 @@ def _weeks(spec: str) -> list[int]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from .yahoo import YahooAccessError, YahooAuthError
+    try:
+        return _main(argv)
+    except (YahooAccessError, YahooAuthError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+
+
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ffa", description="Read-only fantasy football analytics")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("auth", help="Authorize read-only Yahoo access")

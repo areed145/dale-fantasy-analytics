@@ -40,6 +40,10 @@ class YahooAuthError(RuntimeError):
     pass
 
 
+class YahooAccessError(RuntimeError):
+    """Signed in fine, but Yahoo refused the Fantasy API call."""
+
+
 def _client_creds() -> tuple[str, str]:
     cid = os.environ.get("YAHOO_CLIENT_ID")
     secret = os.environ.get("YAHOO_CLIENT_SECRET")
@@ -123,6 +127,13 @@ class YahooClient:
             headers={"Authorization": f"Bearer {self._access_token()}"},
             timeout=30,
         )
+        if r.status_code in (401, 403):
+            detail = (r.headers.get("WWW-Authenticate", "") + " " + r.text[:300]).strip()
+            raise YahooAccessError(
+                f"Yahoo refused {url} with {r.status_code}.\nYahoo said: {detail}\n\n"
+                "Sign-in worked, so this usually means Yahoo hasn't finished approving this app for "
+                "the Fantasy API. See docs/yahoo-api-access.md, step 2."
+            )
         r.raise_for_status()
         return r.json()["fantasy_content"]
 
