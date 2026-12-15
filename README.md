@@ -40,21 +40,20 @@ standings through week 13).
 
 ## Live Yahoo data
 
-1. Sign in to Yahoo and open <https://developer.yahoo.com/apps/create/>.
-   - Application Name: `dale-fantasy-analytics` (any name works)
-   - Application Type: **Installed Application**
-   - Description, Home Page URL: leave blank
-   - Redirect URI(s): `https://localhost:8080`
-   - API Permissions: tick **Fantasy Sports**, leave **Read** selected
-   - Click **Create App**, then copy the **Client ID** and **Client Secret**.
-2. `cp .env.example .env` and paste them after `YAHOO_CLIENT_ID=` and
-   `YAHOO_CLIENT_SECRET=`.
-3. `ffa auth`. Open the link it prints, click **Agree**, and paste back the
+Since mid-2026 Yahoo only issues Fantasy API keys to approved apps, so the
+old self-serve "Create App" flow no longer works. See
+[docs/yahoo-api-access.md](docs/yahoo-api-access.md) for how to apply and
+what to put on the form. Once approved:
+
+1. `cp .env.example .env` and paste the approved app's Client ID and Client
+   Secret after `YAHOO_CLIENT_ID=` and `YAHOO_CLIENT_SECRET=`. Make sure the
+   app's redirect URI is `https://localhost:8080`.
+2. `ffa auth`. Open the link it prints, click **Agree**, and paste back the
    address your browser lands on (`https://localhost:8080/?code=...`; the page
    itself shows an error, which is expected). The token is saved to
    `~/.ffa/yahoo_token.json`, outside the repo, and the refresh token is
    printed for GitHub Actions.
-4. `ffa sync` (every week through the current one, or `--weeks 1-14`) pulls standings, every scoreboard and every team's
+3. `ffa sync` (every week through the current one, or `--weeks 1-14`) pulls standings, every scoreboard and every team's
    roster with points into `data/synced/`. After that, reports include
    bench points, all-play, luck and power rankings for the whole league.
 

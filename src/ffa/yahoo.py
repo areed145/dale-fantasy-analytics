@@ -5,9 +5,8 @@ methods for adds, drops, waiver claims, trades or lineup changes, on purpose:
 nothing in the league should change without the team owner doing it by hand.
 
 Setup (one time):
-1. Create an app at https://developer.yahoo.com/apps/create/ (Installed
-   Application, redirect URI ``https://localhost:8080``, API permission
-   Fantasy Sports with Read selected).
+1. Since mid-2026 Yahoo requires approval for Fantasy API access. Follow
+   docs/yahoo-api-access.md, then use the approved app's keys.
 2. Put the keys in ``.env``::
 
        YAHOO_CLIENT_ID=...
@@ -51,7 +50,7 @@ def _client_creds() -> tuple[str, str]:
 
 def authorize_url() -> str:
     cid, _ = _client_creds()
-    q = urllib.parse.urlencode({"client_id": cid, "redirect_uri": REDIRECT_URI, "response_type": "code"})
+    q = urllib.parse.urlencode({"client_id": cid, "redirect_uri": REDIRECT_URI, "response_type": "code", "scope": "fspt-r"})
     return f"{AUTH_URL}?{q}"
 
 
