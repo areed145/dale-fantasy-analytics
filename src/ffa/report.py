@@ -71,7 +71,9 @@ def build(season: int = LEAGUE.season, team_id: int = LEAGUE.my_team_id) -> str:
     if not mu.empty:
         reg = mu[mu.week <= LEAGUE.regular_season_weeks]
         ap = league.all_play(reg)
+        wk = sorted(reg.week.unique())
         out += ["## League: all-play and luck", "",
+                f"_League sections cover weeks {wk[0]} to {wk[-1]}._", "",
                 "All-play is your record if you played every team every week. "
                 "Luck is actual wins minus all-play expected wins.", "",
                 md_table(ap[["team_name", "wins", "expected_wins", "luck", "ap_pct", "pf", "pa"]],

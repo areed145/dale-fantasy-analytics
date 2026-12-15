@@ -36,6 +36,9 @@ def _main(argv: list[str] | None = None) -> int:
     s.add_argument("--mine-only", action="store_true", help="Only pull our roster (faster)")
     r = sub.add_parser("report", help="Write a Markdown report to reports/")
     r.add_argument("--stdout", action="store_true")
+    iw = sub.add_parser("import-web", help="Import CSVs from scripts/yahoo_web_scrape.js")
+    iw.add_argument("matchups_csv")
+    iw.add_argument("rosters_csv")
     sub.add_parser("odds", help="Print playoff odds")
     w = sub.add_parser("waivers", help="Scan free agents and waivers (read-only)")
     w.add_argument("--notify", action="store_true", help="Send a push notification via ntfy")
@@ -63,6 +66,11 @@ def _main(argv: list[str] | None = None) -> int:
             print(build())
         else:
             print(f"Wrote {write()}")
+    elif a.cmd == "import-web":
+        from pathlib import Path
+
+        from .import_web import import_web
+        print(import_web(Path(a.matchups_csv), Path(a.rosters_csv)))
     elif a.cmd == "waivers":
         from .notify import send
         from .waivers import format_message, scan

@@ -38,6 +38,20 @@ Out of the box everything runs on `data/seed/`, which was built from the
 2026 season notes (our starters and projections for weeks 1 to 14, and the
 standings through week 13).
 
+## Backfill from the Yahoo website (no API needed)
+
+Until Yahoo approves API access, league history can be pulled from the
+website you're already signed in to:
+
+1. Open your league on football.fantasysports.yahoo.com in Chrome.
+2. Open the developer console, paste `scripts/yahoo_web_scrape.js`, then run
+   `await ffaScrape([10, 11, 12, 13])` with the weeks you want. It downloads
+   `matchups.csv` and `rosters.csv`. Only finished weeks are kept.
+3. `ffa import-web ~/Downloads/matchups.csv ~/Downloads/rosters.csv`, then `ffa report`.
+
+It only reads matchup pages. Yahoo rate-limits fast page loads (you'll see
+"Request denied"), so pull a few weeks at a time and wait if that happens.
+
 ## Live Yahoo data
 
 Since mid-2026 Yahoo only issues Fantasy API keys to approved apps, so the
