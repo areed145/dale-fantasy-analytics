@@ -1,8 +1,9 @@
 """Static HTML dashboard (GitHub Pages). `ffa site --out _site` writes four pages.
 
-Layout and look follow the "DALE! analytics UI mockups" canvas: navy header,
-white cards, Inter body with Space Grotesk headings, blue for beat-projection
-and orange for missed-projection (validated as a CVD-safe pair).
+Layout follows the "DALE! analytics UI mockups" canvas. The frame (warm neutrals,
+DM Sans, hairline header, strip back to areed145.github.io) is shared with the other
+areed145 project sites; DALE! keeps its own accents: the amber D! mark, blue for
+beat-projection and orange for missed-projection (validated as a CVD-safe pair).
 """
 from __future__ import annotations
 
@@ -18,61 +19,68 @@ from . import data
 from .analytics import league, lineup, playoffs, team
 from .config import DATA_DIR, LEAGUE
 
-BLUE, ORANGE, INK, MUTED, LINE = "#1D4ED8", "#C2410C", "#111827", "#4B5563", "#E5E7EB"
+BLUE, ORANGE, INK, MUTED, LINE = "#1D4ED8", "#C2410C", "#1C1917", "#6F6A65", "#E4E1DC"
 PAGES = [("index.html", "This week"), ("players.html", "Players"), ("league.html", "League"), ("waivers.html", "Waivers")]
 
 CSS = """
 *{box-sizing:border-box}
-body{margin:0;background:#F4F5F7;font-family:Inter,system-ui,sans-serif;color:#111827}
+body{margin:0;background:#F6F5F3;font-family:'DM Sans',system-ui,sans-serif;color:#1C1917}
 a{color:#1D4ED8}a:hover{color:#1E3A8A}
-h1,h2,.brand{font-family:'Space Grotesk',sans-serif}
-header{background:#0B1B3A;color:#fff}
+h1,h2,.brand{letter-spacing:-.015em}
+header{background:#F6F5F3;color:#1C1917;border-bottom:1px solid #E4E1DC}
+.home{border-bottom:1px solid #E4E1DC;font-size:13px}
+.home div{max-width:1280px;margin:0 auto;padding:7px 32px}
+.home a{display:inline-flex;align-items:center;gap:8px;color:#6F6A65;text-decoration:none}
+.home a:hover{color:#1C1917}
+.home .mk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#1C1917;color:#F6F5F3;font:700 10px/1 'JetBrains Mono',monospace}
+.home b{color:#1C1917}
 .bar{max-width:1280px;margin:0 auto;padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:24px}
 .logo{width:32px;height:32px;border-radius:8px;background:#F59E0B;color:#0B1B3A;display:flex;align-items:center;justify-content:center;font-weight:700}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
 nav{display:flex;flex-wrap:wrap;gap:4px;flex-grow:1}
-nav a{color:#CBD5E1;padding:12px 14px;border-radius:8px;text-decoration:none;font-weight:500;font-size:14px}
-nav a[aria-current]{color:#fff;background:rgba(255,255,255,.14);font-weight:600}
-.meta{font-size:13px;color:#CBD5E1}
+nav a{color:#6F6A65;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:14px}
+nav a:hover{color:#1C1917;background:#EFEDE9}
+nav a[aria-current]{color:#1D4ED8;background:#E6EFFC;font-weight:600}
+.meta{font-size:13px;color:#6F6A65}
 main{max-width:1280px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:24px}
 .eyebrow{font-size:13px;font-weight:600;color:#B45309;text-transform:uppercase;letter-spacing:.06em}
 h1{margin:4px 0 0;font-size:34px;line-height:1.15}
 h2{margin:0 0 4px;font-size:20px}
-.sub{font-size:14px;color:#4B5563;margin:0 0 16px}
-.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:24px}
+.sub{font-size:14px;color:#6F6A65;margin:0 0 16px}
+.card{background:#fff;border:1px solid #E4E1DC;border-radius:16px;padding:24px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px}
-.kpi .label{font-size:13px;color:#4B5563}
-.kpi .value{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;margin:4px 0}
-.kpi .note{font-size:13px;color:#4B5563}
+.kpi .label{font-size:13px;color:#6F6A65}
+.kpi .value{letter-spacing:-.02em;font-size:30px;font-weight:700;margin:4px 0}
+.kpi .note{font-size:13px;color:#6F6A65}
 .scroll{overflow-x:auto}
 .t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
-.t th,.t td{padding:10px 12px;border-bottom:1px solid #E5E7EB;text-align:left;white-space:nowrap}
-.t thead th{font-size:12px;font-weight:600;color:#4B5563;text-transform:uppercase;letter-spacing:.04em;background:#F9FAFB}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #E4E1DC;text-align:left;white-space:nowrap}
+.t thead th{font-size:12px;font-weight:600;color:#6F6A65;text-transform:uppercase;letter-spacing:.04em;background:#FAF9F7}
 .t tbody tr:last-child td{border-bottom:0}
 .t .n{text-align:right;font-variant-numeric:tabular-nums}
 .us td{background:#EFF6FF;font-weight:600}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#F3F4F6;color:#374151}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#EFEDE9;color:#374151}
 .pos{color:#1D4ED8;font-weight:600}.neg{color:#C2410C;font-weight:600}
 .matchup{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
-.side{flex:1 1 220px}.side .name{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700}
+.side{flex:1 1 220px}.side .name{letter-spacing:-.015em;font-size:24px;font-weight:700}
 .prob{flex:2 1 320px}
 .probbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:8px 0}
-.legend{display:flex;gap:16px;font-size:13px;color:#4B5563;flex-wrap:wrap;margin-bottom:8px}
+.legend{display:flex;gap:16px;font-size:13px;color:#6F6A65;flex-wrap:wrap;margin-bottom:8px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .filters button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font:inherit;font-size:14px;cursor:pointer}
 .filters button[aria-pressed=true]{background:#0B1B3A;color:#fff;border-color:#0B1B3A}
 .bracket{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.round h3{font-size:13px;color:#4B5563;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
-.game{border:1px solid #E5E7EB;border-radius:12px;margin-bottom:12px}
+.round h3{font-size:13px;color:#6F6A65;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.game{border:1px solid #E4E1DC;border-radius:12px;margin-bottom:12px}
 .game div{display:flex;justify-content:space-between;padding:10px 12px;font-size:14px}
-.game div+div{border-top:1px solid #E5E7EB}
+.game div+div{border-top:1px solid #E4E1DC}
 select{min-height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid #CBD5E1}
 details summary{cursor:pointer;font-size:14px;color:#1D4ED8;margin-top:12px}
-svg text{font-family:Inter,system-ui,sans-serif}
-footer{max-width:1280px;margin:0 auto;padding:0 32px 32px;font-size:13px;color:#4B5563}
-@media (max-width:640px){.bar,main{padding-left:16px;padding-right:16px}h1{font-size:26px}.two{grid-template-columns:1fr}}
+svg text{font-family:'DM Sans',system-ui,sans-serif}
+footer{max-width:1280px;margin:0 auto;padding:0 32px 32px;font-size:13px;color:#6F6A65}
+@media (max-width:640px){.bar,main,.home div{padding-left:16px;padding-right:16px}h1{font-size:26px}.two{grid-template-columns:1fr}}
 """
 
 
@@ -99,9 +107,10 @@ def page(fname: str, title: str, body: str, ctx: dict, script: str = "") -> str:
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · DALE! analytics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head>
-<body><header><div class="bar"><div class="brand"><div class="logo" aria-hidden="true">D!</div>DALE! analytics</div>
+<body><div class="home"><div><a href="https://areed145.github.io/"><span class="mk">AR</span><b>areed145</b><span>/</span><span>All projects</span></a></div></div>
+<header><div class="bar"><div class="brand"><div class="logo" aria-hidden="true">D!</div>DALE! analytics</div>
 <nav aria-label="Main">{nav}</nav>
 <div class="meta">{escape(ctx['team_name'])} · Read-only · Data through week {ctx['through']}</div></div></header>
 <main>{body}</main>
