@@ -1,0 +1,80 @@
+# DALE! fantasy analytics
+
+Analytics, tools and reports for **Dak in a Mattgian** in the **DALE!** league
+(Yahoo Fantasy Football, league 887723, 10 teams, 0.5 PPR).
+
+> **Read-only by design.** Nothing here adds, drops, claims, trades or sets a
+> lineup. The Yahoo client only sends GET requests and asks for the
+> "Fantasy Sports: Read" permission. League moves are always made by hand.
+
+## What's in it
+
+| Tool | What it tells you |
+|---|---|
+| Weekly summary | Points vs projection every week, boom and bust weeks |
+| Player trends | Starts, average points, points over projection per start, how often each player beats projection |
+| Slot strength | Which lineup slot (QB, RB, WR, TE, flex, K, DEF) is underperforming |
+| Hot and cold | Last 4 starts vs season average |
+| Bench points | Optimal lineup each week and points left on the bench (needs `ffa sync`) |
+| All-play and luck | Record if you played everyone every week, and how much the schedule helped or hurt (needs `ffa sync`) |
+| Power rankings | All-play strength blended with recent scoring (needs `ffa sync`) |
+| Matchup odds | Win probability against any team, optionally blended with Yahoo projections |
+| Playoff odds | Monte Carlo of the 6-team bracket (seeds 1 and 2 on bye, no reseeding) |
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+ffa report            # writes reports/report-YYYY-MM-DD.md
+ffa odds              # playoff odds
+ffa matchup 2 --my-proj 120 --opp-proj 103   # vs BrentC's Team
+pytest
+```
+
+Out of the box everything runs on `data/seed/`, which was built from the
+2026 season notes (our starters and projections for weeks 1 to 14, and the
+standings through week 13).
+
+## Live Yahoo data
+
+1. Create an app at <https://developer.yahoo.com/apps/create/>:
+   type "Installed Application", redirect URI `oob`, API permission
+   **Fantasy Sports: Read**.
+2. Copy `.env.example` to `.env` and fill in the client ID and secret.
+3. `ffa auth` and paste the code Yahoo shows. The token is saved to
+   `~/.ffa/yahoo_token.json` (outside the repo).
+4. `ffa sync --weeks 1-14` pulls standings, every scoreboard and every team's
+   roster with points into `data/synced/`. After that, reports include
+   bench points, all-play, luck and power rankings for the whole league.
+
+Yahoo's API doesn't return per-player projections, so projection columns
+come from the seed data where available.
+
+## Layout
+
+```
+src/ffa/
+  config.py          league settings (env overridable)
+  yahoo.py           GET-only Yahoo client + OAuth
+  sync.py            Yahoo JSON -> CSV
+  data.py            loads synced data, falls back to seed
+  analytics/
+    team.py          weekly, player trends, slots, consistency, hot/cold
+    lineup.py        optimal lineup, bench points
+    league.py        all-play, luck, power rankings, high scores
+    playoffs.py      win probability, bracket simulation
+  report.py          Markdown report
+  cli.py             `ffa` command
+data/seed/           hand-entered 2026 data
+scripts/             one-off helpers (seed builder)
+tests/               pytest, with Yahoo-shaped JSON fixtures
+```
+
+## Ideas for next
+
+- Weekly start/sit helper using matchup and recent form
+- Waiver wire scanner (read-only) ranked by projected points
+- Head-to-head history and rivalry tables across seasons
+- HTML dashboard with charts

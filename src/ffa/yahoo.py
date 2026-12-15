@@ -1,0 +1,153 @@
+"""Read-only Yahoo Fantasy Sports API client.
+
+This client only ever issues GET requests against the Fantasy API. It has no
+methods for adds, drops, waiver claims, trades or lineup changes, on purpose:
+nothing in the league should change without the team owner doing it by hand.
+
+Setup (one time):
+1. Create an app at https://developer.yahoo.com/apps/create/ with the
+   "Fantasy Sports: Read" permission and redirect URI ``oob``.
+2. Put the keys in ``.env``::
+
+       YAHOO_CLIENT_ID=...
+       YAHOO_CLIENT_SECRET=...
+
+3. Run ``ffa auth`` and paste the code Yahoo shows you.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import time
+import urllib.parse
+from pathlib import Path
+from typing import Any
+
+import requests
+
+from .config import LEAGUE, TOKEN_PATH
+
+AUTH_URL = "https://api.login.yahoo.com/oauth2/request_auth"
+TOKEN_URL = "https://api.login.yahoo.com/oauth2/get_token"
+API_BASE = "https://fantasysports.yahooapis.com/fantasy/v2"
+
+
+class YahooAuthError(RuntimeError):
+    pass
+
+
+def _client_creds() -> tuple[str, str]:
+    cid = os.environ.get("YAHOO_CLIENT_ID")
+    secret = os.environ.get("YAHOO_CLIENT_SECRET")
+    if not cid or not secret:
+        raise YahooAuthError("Set YAHOO_CLIENT_ID and YAHOO_CLIENT_SECRET in .env (see README).")
+    return cid, secret
+
+
+def authorize_url() -> str:
+    cid, _ = _client_creds()
+    q = urllib.parse.urlencode({"client_id": cid, "redirect_uri": "oob", "response_type": "code"})
+    return f"{AUTH_URL}?{q}"
+
+
+def _token_request(data: dict[str, str]) -> dict[str, Any]:
+    cid, secret = _client_creds()
+    basic = base64.b64encode(f"{cid}:{secret}".encode()).decode()
+    r = requests.post(
+        TOKEN_URL,
+        data={"redirect_uri": "oob", **data},
+        headers={"Authorization": f"Basic {basic}"},
+        timeout=30,
+    )
+    if r.status_code != 200:
+        raise YahooAuthError(f"Token request failed ({r.status_code}): {r.text[:200]}")
+    tok = r.json()
+    tok["expires_at"] = time.time() + int(tok.get("expires_in", 3600)) - 60
+    return tok
+
+
+def exchange_code(code: str, path: Path = TOKEN_PATH) -> None:
+    tok = _token_request({"grant_type": "authorization_code", "code": code.strip()})
+    _save_token(tok, path)
+
+
+def _save_token(tok: dict[str, Any], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(tok))
+    path.chmod(0o600)
+
+
+class YahooClient:
+    """GET-only wrapper around the Fantasy Sports API (JSON format)."""
+
+    def __init__(self, token_path: Path = TOKEN_PATH, session: requests.Session | None = None):
+        self.token_path = token_path
+        self.session = session or requests.Session()
+        if not token_path.exists():
+            raise YahooAuthError("No Yahoo token found. Run `ffa auth` first.")
+        self._token = json.loads(token_path.read_text())
+
+    def _access_token(self) -> str:
+        if time.time() >= self._token.get("expires_at", 0):
+            refreshed = _token_request(
+                {"grant_type": "refresh_token", "refresh_token": self._token["refresh_token"]}
+            )
+            refreshed.setdefault("refresh_token", self._token["refresh_token"])
+            self._token = refreshed
+            _save_token(refreshed, self.token_path)
+        return self._token["access_token"]
+
+    def get(self, resource: str) -> dict[str, Any]:
+        url = f"{API_BASE}/{resource.lstrip('/')}"
+        r = self.session.get(
+            url,
+            params={"format": "json"},
+            headers={"Authorization": f"Bearer {self._access_token()}"},
+            timeout=30,
+        )
+        r.raise_for_status()
+        return r.json()["fantasy_content"]
+
+    # -- resources -----------------------------------------------------------
+
+    def game_key(self, season: int = LEAGUE.season) -> str:
+        fc = self.get(f"games;game_codes=nfl;seasons={season}")
+        return str(_merge(fc["games"]["0"]["game"])["game_key"])
+
+    def league_key(self, season: int = LEAGUE.season, league_id: str = LEAGUE.league_id) -> str:
+        return f"{self.game_key(season)}.l.{league_id}"
+
+    def standings(self, league_key: str) -> dict[str, Any]:
+        return self.get(f"league/{league_key}/standings")
+
+    def scoreboard(self, league_key: str, week: int) -> dict[str, Any]:
+        return self.get(f"league/{league_key}/scoreboard;week={week}")
+
+    def roster_with_points(self, team_key: str, week: int) -> dict[str, Any]:
+        return self.get(f"team/{team_key}/roster;week={week}/players/stats;type=week;week={week}")
+
+
+# -- Yahoo JSON helpers -------------------------------------------------------
+# Yahoo's JSON is a translation of XML: objects arrive as lists of one-key
+# dicts (sometimes nested one level, sometimes padded with empty lists), and
+# collections arrive as {"0": {...}, "1": {...}, "count": N}.
+
+
+def _merge(parts: Any) -> dict[str, Any]:
+    """Flatten Yahoo's list-of-fragments into one dict."""
+    out: dict[str, Any] = {}
+    if isinstance(parts, dict):
+        return dict(parts)
+    for p in parts:
+        if isinstance(p, list):
+            out.update(_merge(p))
+        elif isinstance(p, dict):
+            out.update(p)
+    return out
+
+
+def _items(collection: dict[str, Any], key: str) -> list[Any]:
+    """Return the values of a Yahoo collection ({"0": {key: ...}, "count": N})."""
+    n = int(collection.get("count", 0))
+    return [collection[str(i)][key] for i in range(n)]
