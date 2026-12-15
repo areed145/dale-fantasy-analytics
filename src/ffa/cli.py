@@ -23,11 +23,14 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("auth", help="Authorize read-only Yahoo access")
     s = sub.add_parser("sync", help="Pull standings, scoreboards and rosters from Yahoo")
-    s.add_argument("--weeks", default=f"1-{LEAGUE.regular_season_weeks}")
+    s.add_argument("--weeks", default="all", help="'all' (1 through current week) or e.g. 1-14,16")
     s.add_argument("--mine-only", action="store_true", help="Only pull our roster (faster)")
     r = sub.add_parser("report", help="Write a Markdown report to reports/")
     r.add_argument("--stdout", action="store_true")
     sub.add_parser("odds", help="Print playoff odds")
+    w = sub.add_parser("waivers", help="Scan free agents and waivers (read-only)")
+    w.add_argument("--notify", action="store_true", help="Send a push notification via ntfy")
+    w.add_argument("--out", help="Also write the full list to this Markdown file")
     m = sub.add_parser("matchup", help="Win probability vs another team")
     m.add_argument("opponent_id", type=int)
     m.add_argument("--my-proj", type=float)
@@ -44,13 +47,29 @@ def main(argv: list[str] | None = None) -> int:
         print("For GitHub Actions, save this as the YAHOO_REFRESH_TOKEN secret:\n\n" + tok["refresh_token"])
     elif a.cmd == "sync":
         from .sync import sync
-        print(sync(_weeks(a.weeks), all_rosters=not a.mine_only))
+        print(sync(None if a.weeks == "all" else _weeks(a.weeks), all_rosters=not a.mine_only))
     elif a.cmd == "report":
         from .report import build, write
         if a.stdout:
             print(build())
         else:
             print(f"Wrote {write()}")
+    elif a.cmd == "waivers":
+        from .notify import send
+        from .waivers import format_message, scan
+        pickups, needs, available = scan()
+        title, body = format_message(pickups, needs)
+        print(title + "\n\n" + body)
+        if a.out:
+            from pathlib import Path
+
+            from .report import md_table
+            cols = ["position", "rank", "player", "nfl_team", "avail", "status", "pct_owned", "pct_owned_delta"]
+            Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(a.out).write_text(f"# {title}\n\n```\n{body}\n```\n\n## All available\n\n"
+                                   + md_table(available.sort_values(["position", "rank"])[cols]) + "\n")
+        if a.notify:
+            send(title, body)
     elif a.cmd in ("odds", "matchup"):
         from . import data
         from .analytics import playoffs

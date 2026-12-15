@@ -1,0 +1,51 @@
+name: weekly backfill
+# Read-only against Yahoo: pulls every week's standings, scoreboards and
+# rosters through the current week, rebuilds the report and commits the data.
+on:
+  schedule:
+    - cron: "0 10 * * 2"   # Tuesday 4 AM Central, after Monday Night Football
+  workflow_dispatch:
+    inputs:
+      weeks:
+        description: "Weeks to sync: 'all' or e.g. 1-14"
+        default: "all"
+
+permissions:
+  contents: write   # to commit data/synced and reports back to this repo
+
+concurrency:
+  group: backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Sync league data
+        env:
+          YAHOO_CLIENT_ID: ${{ secrets.YAHOO_CLIENT_ID }}
+          YAHOO_CLIENT_SECRET: ${{ secrets.YAHOO_CLIENT_SECRET }}
+          YAHOO_REFRESH_TOKEN: ${{ secrets.YAHOO_REFRESH_TOKEN }}
+        run: ffa sync --weeks "${{ inputs.weeks || 'all' }}"
+      - name: Build report
+        run: |
+          ffa report
+          cp reports/report-$(date -u +%F).md reports/latest.md
+          cat reports/latest.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit data and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/synced reports
+          git diff --cached --quiet || git commit -m "Weekly backfill $(date -u +%F)"
+          git push
+      - name: Notify
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          python -c "from ffa.notify import send; send('Weekly league report ready', 'Standings, all-play, luck, power rankings and playoff odds are updated.', click='${{ github.server_url }}/${{ github.repository }}/blob/main/reports/latest.md')"

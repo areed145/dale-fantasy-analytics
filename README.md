@@ -30,6 +30,7 @@ pip install -e ".[dev]"
 ffa report            # writes reports/report-YYYY-MM-DD.md
 ffa odds              # playoff odds
 ffa matchup 2 --my-proj 120 --opp-proj 103   # vs BrentC's Team
+ffa waivers           # needs Yahoo keys (below)
 pytest
 ```
 
@@ -53,12 +54,43 @@ standings through week 13).
    itself shows an error, which is expected). The token is saved to
    `~/.ffa/yahoo_token.json`, outside the repo, and the refresh token is
    printed for GitHub Actions.
-4. `ffa sync --weeks 1-14` pulls standings, every scoreboard and every team's
+4. `ffa sync` (every week through the current one, or `--weeks 1-14`) pulls standings, every scoreboard and every team's
    roster with points into `data/synced/`. After that, reports include
    bench points, all-play, luck and power rankings for the whole league.
 
 Yahoo's API doesn't return per-player projections, so projection columns
 come from the seed data where available.
+
+## Automations (GitHub Actions)
+
+Both workflows are read-only against Yahoo. Run either by hand from the
+repo's **Actions** tab with **Run workflow**.
+
+| Workflow | When | What |
+|---|---|---|
+| `waiver scan` | Tue 7 AM and Sat 8 AM Central | Scans free agents and waivers at every position, matches them to roster needs (players out, thin depth, weakest slot), sends a phone notification, and attaches the full list to the run |
+| `weekly backfill` | Tue 4 AM Central | Pulls every week through the current one, rebuilds the report as `reports/latest.md`, commits it, and notifies you |
+| `tests` | every push | `pytest` |
+
+### Secrets
+
+Add these under **Settings > Secrets and variables > Actions > New repository secret**:
+
+| Name | Value |
+|---|---|
+| `YAHOO_CLIENT_ID` | From your Yahoo app |
+| `YAHOO_CLIENT_SECRET` | From your Yahoo app |
+| `YAHOO_REFRESH_TOKEN` | Printed by `ffa auth` |
+| `NTFY_TOPIC` | Your ntfy topic name (below) |
+
+### Phone notifications (ntfy, free)
+
+1. Install **ntfy** from the App Store or Google Play.
+2. Tap **+** and subscribe to a long, hard-to-guess topic name, for example
+   `dale-ffa-` followed by random characters. Anyone who knows the name can
+   read the messages, so treat it like a password.
+3. Save the same name as the `NTFY_TOPIC` secret.
+4. Test from your laptop: `NTFY_TOPIC=your-topic python -c "from ffa.notify import send; send('test', 'hello')"`.
 
 ## Layout
 
@@ -73,6 +105,8 @@ src/ffa/
     lineup.py        optimal lineup, bench points
     league.py        all-play, luck, power rankings, high scores
     playoffs.py      win probability, bracket simulation
+  waivers.py         read-only waiver scanner
+  notify.py          ntfy push notifications
   report.py          Markdown report
   cli.py             `ffa` command
 data/seed/           hand-entered 2026 data
@@ -83,6 +117,5 @@ tests/               pytest, with Yahoo-shaped JSON fixtures
 ## Ideas for next
 
 - Weekly start/sit helper using matchup and recent form
-- Waiver wire scanner (read-only) ranked by projected points
 - Head-to-head history and rivalry tables across seasons
 - HTML dashboard with charts

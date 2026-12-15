@@ -1,0 +1,34 @@
+name: waiver scan
+# Read-only: lists free agents and waiver players and sends a push notification.
+# It never makes a claim, add or drop.
+on:
+  schedule:
+    - cron: "0 13 * * 2"   # Tuesday 7 AM Central, before weekly waivers
+    - cron: "0 14 * * 6"   # Saturday 8 AM Central, before Sunday games
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Scan waivers
+        env:
+          YAHOO_CLIENT_ID: ${{ secrets.YAHOO_CLIENT_ID }}
+          YAHOO_CLIENT_SECRET: ${{ secrets.YAHOO_CLIENT_SECRET }}
+          YAHOO_REFRESH_TOKEN: ${{ secrets.YAHOO_REFRESH_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          ffa waivers --notify --out waivers.md
+          cat waivers.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waivers
+          path: waivers.md

@@ -86,18 +86,32 @@ def parse_roster(fc: dict[str, Any], season: int, week: int, team_id: int) -> pd
     return pd.DataFrame(rows)
 
 
-def sync(weeks: list[int], all_rosters: bool = True, client: YahooClient | None = None) -> dict[str, int]:
-    """Download standings, scoreboards and rosters. Returns row counts written."""
+def sync(weeks: list[int] | None = None, all_rosters: bool = True,
+         client: YahooClient | None = None) -> dict[str, int]:
+    """Download standings, scoreboards and rosters. Returns row counts written.
+
+    ``weeks=None`` backfills every week from 1 through the current week.
+    Rosters are only stored for weeks whose matchups are all final, so a
+    half-played week never skews the analytics.
+    """
     client = client or YahooClient()
     season = LEAGUE.season
     lk = client.league_key(season)
     SYNC_DIR.mkdir(parents=True, exist_ok=True)
+    if weeks is None:
+        meta = client.league_meta(lk)
+        last = int(meta.get("end_week", 17)) if str(meta.get("is_finished")) == "1" else int(meta["current_week"])
+        weeks = list(range(int(meta.get("start_week", 1)), last + 1))
 
     standings = parse_standings(client.standings(lk), season)
     standings.to_csv(SYNC_DIR / f"standings_{season}.csv", index=False)
 
     matchups = pd.concat([parse_scoreboard(client.scoreboard(lk, w), season, w) for w in weeks])
     _upsert(matchups, SYNC_DIR / f"matchups_{season}.csv", ["season", "week", "team_id"])
+    final_weeks = matchups.groupby("week").final.all()
+    weeks = [w for w in weeks if final_weeks.get(w, False)]
+    if not weeks:
+        return {"standings": len(standings), "matchups": len(matchups), "rosters": 0, "weeks": []}
 
     team_ids = standings["team_id"].tolist() if all_rosters else [LEAGUE.my_team_id]
     rosters = pd.concat(
@@ -106,7 +120,7 @@ def sync(weeks: list[int], all_rosters: bool = True, client: YahooClient | None 
         for tid in team_ids
     )
     _upsert(rosters, SYNC_DIR / f"rosters_{season}.csv", ["season", "week", "team_id", "player"])
-    return {"standings": len(standings), "matchups": len(matchups), "rosters": len(rosters)}
+    return {"standings": len(standings), "matchups": len(matchups), "rosters": len(rosters), "weeks": weeks}
 
 
 def _upsert(new: pd.DataFrame, path, keys: list[str]) -> None:
