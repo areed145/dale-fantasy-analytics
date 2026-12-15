@@ -28,9 +28,10 @@ body{margin:0;background:#F6F5F3;font-family:'DM Sans',system-ui,sans-serif;colo
 a{color:#1D4ED8}a:hover{color:#1E3A8A}
 h1,h2,.brand{letter-spacing:-.015em}
 header{background:#F6F5F3;color:#1C1917;border-bottom:1px solid #E4E1DC}
-.home{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;color:#6F6A65;text-decoration:none;font-weight:500;font-size:14px}
+.home{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;margin-left:-16px;border-radius:999px;color:#6F6A65;text-decoration:none;font-weight:500;font-size:14px}
 .home:hover{color:#1C1917;background:#EFEDE9}
 .home svg{width:15px;height:15px;fill:currentColor}
+@media (max-width:1100px){.home span{display:none}.home{padding:9px}}
 .bar{max-width:1280px;margin:0 auto;padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:24px}
 .logo{width:32px;height:32px;border-radius:8px;background:#F59E0B;color:#0B1B3A;display:flex;align-items:center;justify-content:center;font-weight:700}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
@@ -107,9 +108,9 @@ def page(fname: str, title: str, body: str, ctx: dict, script: str = "") -> str:
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head>
 <body><header><div class="bar"><div class="brand"><div class="logo" aria-hidden="true">D!</div>DALE! analytics</div>
+<a class="home" href="https://areed145.github.io/" title="All of areed145's projects" aria-label="All projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>All projects</span></a>
 <nav aria-label="Main">{nav}</nav>
-<div class="meta">{escape(ctx['team_name'])} · Read-only · Data through week {ctx['through']}</div>
-<a class="home" href="https://areed145.github.io/" title="All of areed145's projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>All projects</a></div></header>
+<div class="meta">{escape(ctx['team_name'])} · Read-only · Data through week {ctx['through']}</div></div></header>
 <main>{body}</main>
 <footer>Built {ctx['built']} from Yahoo league data. Read-only: nothing here changes the league.
 Source on <a href="https://github.com/areed145/dale-fantasy-analytics">GitHub</a>.</footer>
