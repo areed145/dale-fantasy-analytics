@@ -20,20 +20,22 @@ from .analytics import league, lineup, playoffs, team
 from .config import DATA_DIR, LEAGUE
 
 # CSS custom properties, so charts follow the light/dark theme. SVG takes them through style="".
-BLUE, ORANGE, INK, MUTED, LINE = "var(--pos)", "var(--neg)", "var(--ink)", "var(--muted)", "var(--line)"
+# Tokens follow STYLE.md in areed145.github.io (Coconut Barometer and the Homelab docs): cyan accent,
+# chart series in --chart-1 (cyan) then --chart-2 (pink); +/- deltas in --pos (ok green) and --neg (warn amber).
+UP, DOWN, INK, MUTED, LINE = "var(--chart-1)", "var(--chart-2)", "var(--ink)", "var(--muted)", "var(--line)"
 PAGES = [("index.html", "This week"), ("players.html", "Players"), ("league.html", "League"), ("waivers.html", "Waivers")]
 
 CSS = """
-:root{--bg:#F6F5F3;--card:#fff;--ink:#1C1917;--muted:#6F6A65;--line:#E4E1DC;--chip:#EFEDE9;--head:#FAF9F7;
---accent:#0063DC;--accent-soft:#E6EFFC;--us:#EFF6FF;--field:#CBD5E1;--pos:#1D4ED8;--neg:#C2410C;--tick:#9CA3AF;--on-accent:#fff;color-scheme:light}
-:root[data-theme=dark]{--bg:#111217;--card:#181B1F;--ink:#D8D9E0;--muted:#9A9BAB;--line:#2C2E35;--chip:#22252B;--head:#1D2025;
---accent:#FF1493;--accent-soft:#411A34;--us:#2E1A28;--field:#34363D;--pos:#36E8FF;--neg:#FF8B39;--tick:#6B6B85;--on-accent:#fff;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111217;--card:#181B1F;--ink:#D8D9E0;--muted:#9A9BAB;--line:#2C2E35;--chip:#22252B;--head:#1D2025;
---accent:#FF1493;--accent-soft:#411A34;--us:#2E1A28;--field:#34363D;--pos:#36E8FF;--neg:#FF8B39;--tick:#6B6B85;--on-accent:#fff;color-scheme:dark}}
+:root{--bg:#F6F5F3;--card:#fff;--ink:#1C1917;--muted:#6F6A65;--line:#E4E1DC;--chip:#EFEDE9;--head:#EFEDE9;
+--accent:#0063DC;--accent-soft:#E6EFFC;--us:#E6EFFC;--field:#E4E1DC;--pos:#15803D;--neg:#B45309;--tick:#9CA3AF;--on-accent:#fff;--chart-1:#0063DC;--chart-2:#E05A8A;color-scheme:light}
+:root[data-theme=dark]{--bg:#111217;--card:#181B1F;--ink:#F3F1EE;--muted:#9FA1AB;--line:#2C2F35;--chip:#22252B;--head:#22252B;
+--accent:#36E8FF;--accent-soft:#163237;--us:#163237;--field:#2C2F35;--pos:#4ADE80;--neg:#FBBF24;--tick:#6B6B85;--on-accent:#07191B;--chart-1:#36E8FF;--chart-2:#F17AA6;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111217;--card:#181B1F;--ink:#F3F1EE;--muted:#9FA1AB;--line:#2C2F35;--chip:#22252B;--head:#22252B;
+--accent:#36E8FF;--accent-soft:#163237;--us:#163237;--field:#2C2F35;--pos:#4ADE80;--neg:#FBBF24;--tick:#6B6B85;--on-accent:#07191B;--chart-1:#36E8FF;--chart-2:#F17AA6;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:'DM Sans',system-ui,sans-serif;color:var(--ink)}
-a{color:var(--accent)}a:hover{color:var(--ink)}
-h1,h2,.brand{letter-spacing:-.015em}
+body{margin:0;background:var(--bg);font:15px/1.45 'DM Sans',system-ui,sans-serif;color:var(--ink)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,.brand{letter-spacing:-.01em}
 header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
 .home{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;margin-left:-16px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:500;font-size:14px}
 .home:hover{color:var(--ink);background:var(--chip)}
@@ -47,44 +49,46 @@ nav a:hover{color:var(--ink);background:var(--chip)}
 nav a[aria-current]{color:var(--accent);background:var(--accent-soft);font-weight:600}
 .meta{font-size:13px;color:var(--muted)}
 main{max-width:1280px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:24px}
-.eyebrow{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
-h1{margin:4px 0 0;font-size:34px;line-height:1.15}
-h2{margin:0 0 4px;font-size:20px}
+.eyebrow{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+h1{margin:4px 0 0;font-size:28px;line-height:1.2}
+h2{margin:0 0 4px;font-size:17px}
 .sub{font-size:14px;color:var(--muted);margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px}
-.kpi .label{font-size:13px;color:var(--muted)}
-.kpi .value{letter-spacing:-.02em;font-size:30px;font-weight:700;margin:4px 0}
+.kpi .label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .value{letter-spacing:-.01em;font-size:24px;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums}
 .kpi .note{font-size:13px;color:var(--muted)}
 .scroll{overflow-x:auto}
 .t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 .t th,.t td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-.t thead th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--head)}
+.t thead th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:var(--head)}
 .t tbody tr:last-child td{border-bottom:0}
 .t .n{text-align:right;font-variant-numeric:tabular-nums}
 .us td{background:var(--us);font-weight:600}
+.t tbody tr:hover td{background:var(--accent-soft)}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--chip);color:var(--ink)}
 .pos{color:var(--pos);font-weight:600}.neg{color:var(--neg);font-weight:600}
 .matchup{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
 .side{flex:1 1 220px}.side .name{letter-spacing:-.015em;font-size:24px;font-weight:700}
 .prob{flex:2 1 320px}
-.probbar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:8px 0}
+.probbar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px;margin:8px 0}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap;margin-bottom:8px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.filters button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--field);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.filters button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--field);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.filters button:hover{border-color:var(--accent)}
 .filters button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .bracket{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.round h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
-.game{border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.round h3{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+.game{border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
 .game div{display:flex;justify-content:space-between;padding:10px 12px;font-size:14px}
 .game div+div{border-top:1px solid var(--line)}
-select,input{min-height:44px;font:inherit;padding:0 12px;border-radius:8px;border:1px solid var(--field);background:var(--card);color:var(--ink)}
+select,input{min-height:36px;font:inherit;padding:0 12px;border-radius:6px;border:1px solid var(--field);background:var(--card);color:var(--ink)}
 details summary{cursor:pointer;font-size:14px;color:var(--accent);margin-top:12px}
 svg text{font-family:'DM Sans',system-ui,sans-serif}
 footer{max-width:1280px;margin:0 auto;padding:0 32px 32px;font-size:13px;color:var(--muted)}
-@media (max-width:640px){.bar,main{padding-left:16px;padding-right:16px}h1{font-size:26px}.two{grid-template-columns:1fr}}
+@media (max-width:640px){.bar,main{padding-left:16px;padding-right:16px}h1{font-size:24px}.two{grid-template-columns:1fr}}
 """
 
 
@@ -149,7 +153,7 @@ def weekly_chart(weekly: pd.DataFrame) -> str:
                      f'<text x="{pl - 8}" y="{y(gv) + 4:.1f}" font-size="12" style="fill:{MUTED}" text-anchor="end">{gv}</text>')
     for i, r in enumerate(weekly.itertuples()):
         cx = pl + sx * i + sx / 2
-        col = BLUE if r.points >= r.projected else ORANGE
+        col = UP if r.points >= r.projected else DOWN
         y0, y1 = y(0), y(r.points)
         rad = min(4, (y0 - y1) / 2)
         parts.append(
@@ -168,7 +172,7 @@ def diverging_bars(items: list[tuple[str, float]], unit: str = "") -> str:
     rows = []
     for label, v in items:
         wpct = abs(v) / m * 50
-        col = BLUE if v >= 0 else ORANGE
+        col = UP if v >= 0 else DOWN
         left = 50 if v >= 0 else 50 - wpct
         rows.append(
             f'<div style="display:grid;grid-template-columns:72px 1fr 64px;align-items:center;gap:12px;font-size:14px" title="{escape(label)}: {v:+.2f}{unit}">'
@@ -215,8 +219,8 @@ def build(out: Path, season: int = LEAGUE.season, team_id: int = LEAGUE.my_team_
 <section class="card matchup" aria-label="Matchup">
 <div class="side"><div class="kpi"><div class="label">{my_seed} seed</div></div><div class="name">{escape(names[team_id])}</div>
 <div class="note sub" style="margin:4px 0 0">{f1(models[team_id].mean)} expected</div></div>
-<div class="prob"><div class="legend"><span><span class="sw" style="background:{BLUE}"></span>Us {pct(p)}</span><span><span class="sw" style="background:{ORANGE}"></span>Them {pct(1 - p)}</span></div>
-<div class="probbar" role="img" aria-label="Win probability {pct(p)}"><div style="width:{p * 100:.1f}%;background:{BLUE}"></div><div style="flex:1;background:{ORANGE}"></div></div>
+<div class="prob"><div class="legend"><span><span class="sw" style="background:{UP}"></span>Us {pct(p)}</span><span><span class="sw" style="background:{DOWN}"></span>Them {pct(1 - p)}</span></div>
+<div class="probbar" role="img" aria-label="Win probability {pct(p)}"><div style="width:{p * 100:.1f}%;background:{UP}"></div><div style="flex:1;background:{DOWN}"></div></div>
 <div class="sub" style="margin:0">From each team's regular-season scoring (mean shrunk toward the league average, plus its week-to-week spread).</div></div>
 <div class="side" style="text-align:right"><div class="kpi"><div class="label">{opp_seed} seed</div></div><div class="name">{escape(names[opp])}</div>
 <div class="note sub" style="margin:4px 0 0">{f1(models[opp].mean)} expected</div></div></section>""")
@@ -240,7 +244,7 @@ def build(out: Path, season: int = LEAGUE.season, team_id: int = LEAGUE.my_team_
     wk_rows = [[f"Week {r.week}", f1(r.points, 2), f1(r.projected, 2), signed(r.diff, 2)] for r in weekly.itertuples()]
     body.append(f"""<section class="card"><h2>Points vs projection, weeks {int(weekly.week.min())} to {int(weekly.week.max())}</h2>
 <p class="sub">Boom weeks (≥{f1(c['boom_threshold'])}): {', '.join(map(str, c['boom_weeks']))}. Bust weeks (≤{f1(c['bust_threshold'])}): {', '.join(map(str, c['bust_weeks']))}.</p>
-<div class="legend"><span><span class="sw" style="background:{BLUE}"></span>Beat projection</span><span><span class="sw" style="background:{ORANGE}"></span>Missed projection</span><span><span class="sw" style="background:{INK};height:2px"></span>Projection</span></div>
+<div class="legend"><span><span class="sw" style="background:{UP}"></span>Beat projection</span><span><span class="sw" style="background:{DOWN}"></span>Missed projection</span><span><span class="sw" style="background:{INK};height:2px"></span>Projection</span></div>
 {weekly_chart(weekly)}
 <details><summary>Show as a table</summary>{table([("Week", False), ("Points", True), ("Projected", True), ("+/−", True)], wk_rows)}</details></section>""")
 
