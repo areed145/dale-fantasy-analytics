@@ -36,9 +36,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.cmd == "auth":
         from .yahoo import authorize_url, exchange_code
-        print("Open this URL, approve access, then paste the code:\n" + authorize_url())
-        exchange_code(input("code> "))
-        print("Saved token.")
+        print("1. Open this URL and click Agree:\n\n   " + authorize_url() + "\n")
+        print("2. Your browser goes to https://localhost:8080/?code=... and shows an error page.")
+        print("   That's expected. Copy the whole address from the address bar and paste it here.\n")
+        tok = exchange_code(input("address or code> "))
+        print("\nSaved token to ~/.ffa/yahoo_token.json")
+        print("For GitHub Actions, save this as the YAHOO_REFRESH_TOKEN secret:\n\n" + tok["refresh_token"])
     elif a.cmd == "sync":
         from .sync import sync
         print(sync(_weeks(a.weeks), all_rosters=not a.mine_only))
