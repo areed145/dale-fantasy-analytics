@@ -41,7 +41,7 @@ header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)
 .home:hover{color:var(--ink);background:var(--chip)}
 .home img{width:20px;height:20px;border-radius:50%;display:block}
 @media (max-width:1100px){.home span{display:none}.home{padding:6px}}
-.bar{max-width:1280px;margin:0 auto;padding:14px 32px;display:flex;flex-wrap:wrap;align-items:center;gap:24px}
+.bar{max-width:1280px;margin:0 auto;padding:0 32px;min-height:60px;display:flex;flex-wrap:wrap;align-items:center;column-gap:24px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
 nav{display:flex;flex-wrap:wrap;gap:4px;flex-grow:1}
 nav a{color:var(--muted);padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:14px}
