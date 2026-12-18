@@ -22,6 +22,8 @@ Analytics, tools and reports for **Dak in a Mattgian** in the **DALE!** league
 | Playoff odds | Monte Carlo of the 6-team bracket (seeds 1 and 2 on bye, no reseeding) |
 
 Dashboard: <https://areed145.github.io/dale-fantasy-analytics/> (built by `ffa site`).
+During a game week, `data/manual/live_week.json` (hand-entered from the Yahoo app) adds the live score,
+Yahoo projections and roster moves to the This week page; delete it or update it each week.
 
 ## Quick start
 
