@@ -1,0 +1,20 @@
+{
+  "_note": "Hand-entered from the Yahoo app; the site shows it on This week. Update or delete it each week.",
+  "week": 15,
+  "round": "Playoff quarterfinal",
+  "as_of": "Dec 18, after Thursday night",
+  "record": "8-6",
+  "seed": 4,
+  "opp_team_id": 2,
+  "my_points": 35.38,
+  "opp_points": null,
+  "my_proj": 102.61,
+  "opp_proj": 111.15,
+  "moves": [
+    "Added Tommy Tremble (TE, CAR), dropped Isiah Pacheco",
+    "Added the 49ers DEF, dropped the Panthers DEF",
+    "Harold Fannin Jr. claim went through (TE, for Dallas Goedert); Packers DEF claim failed",
+    "Tucker Kraft (knee) moved to IR"
+  ],
+  "last_week": "Week 14: beat Klabooze 121.98 to 114.84 to finish 8-6 as the 4 seed"
+}

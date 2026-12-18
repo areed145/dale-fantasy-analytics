@@ -23,6 +23,8 @@ from .config import DATA_DIR, LEAGUE
 # Tokens follow STYLE.md in areed145.github.io (Coconut Barometer and the Homelab docs): cyan accent,
 # chart series in --chart-1 (cyan) then --chart-2 (pink); +/- deltas in --pos (ok green) and --neg (warn amber).
 UP, DOWN, INK, MUTED, LINE = "var(--chart-1)", "var(--chart-2)", "var(--ink)", "var(--muted)", "var(--line)"
+# Hand-entered state of the current week (live score, Yahoo projections, roster moves). Optional.
+LIVE_PATH = DATA_DIR / "manual" / "live_week.json"
 PAGES = [("index.html", "This week"), ("players.html", "Players"), ("league.html", "League"), ("waivers.html", "Waivers")]
 
 CSS = """
@@ -183,6 +185,32 @@ def diverging_bars(items: list[tuple[str, float]], unit: str = "") -> str:
     return f'<div style="display:flex;flex-direction:column;gap:10px">{"".join(rows)}</div>'
 
 
+
+def live_matchup(live: dict, models: dict, names: dict, team_id: int, my_seed: int | None) -> str:
+    """Matchup card from the hand-entered current week: live score, Yahoo projections, blended odds."""
+    opp = live["opp_team_id"]
+    my_proj, opp_proj = live.get("my_proj"), live.get("opp_proj")
+    p = playoffs.win_prob(models[team_id], models[opp], my_proj, opp_proj)
+
+    def side(tid, seed, pts, proj, right=False):
+        seed_txt = f"{seed} seed" if seed else ""
+        score = f"{f1(pts, 2)} now · " if pts is not None else ""
+        return (f'<div class="side"{" style=\"text-align:right\"" if right else ""}><div class="kpi"><div class="label">{seed_txt}</div></div>'
+                f'<div class="name">{escape(names[tid])}</div>'
+                f'<div class="note sub" style="margin:4px 0 0">{score}{f1(proj, 2)} projected</div></div>')
+
+    opp_seed = live.get("opp_seed") or {4: 5, 5: 4, 3: 6, 6: 3}.get(live.get("seed") or my_seed)
+    gap = (my_proj or 0) - (opp_proj or 0)
+    head = "Win this one and we&#39;re in the semis" if "quarter" in live.get("round", "").lower() else escape(live.get("round", "This week"))
+    return f"""<div><div class="eyebrow">Week {live['week']} · {escape(live.get('round', ''))} · as of {escape(live.get('as_of', ''))}</div>
+<h1>{head}</h1></div>
+<section class="card matchup" aria-label="Matchup">
+{side(team_id, live.get('seed') or my_seed, live.get('my_points'), my_proj)}
+<div class="prob"><div class="legend"><span><span class="sw" style="background:{UP}"></span>Us {pct(p)}</span><span><span class="sw" style="background:{DOWN}"></span>Them {pct(1 - p)}</span></div>
+<div class="probbar" role="img" aria-label="Win probability {pct(p)}"><div style="width:{p * 100:.1f}%;background:{UP}"></div><div style="flex:1;background:{DOWN}"></div></div>
+<div class="sub" style="margin:0">Yahoo has us {abs(gap):.1f} {'ahead' if gap >= 0 else 'behind'} on projections. Odds blend those projections with each team's season scoring.</div></div>
+{side(opp, opp_seed, live.get('opp_points'), opp_proj, right=True)}</section>"""
+
 def build(out: Path, season: int = LEAGUE.season, team_id: int = LEAGUE.my_team_id) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     st = data.starters(season, team_id)
@@ -208,10 +236,13 @@ def build(out: Path, season: int = LEAGUE.season, team_id: int = LEAGUE.my_team_
         written.append(p)
 
     # ---- This week -----------------------------------------------------
+    live = json.loads(LIVE_PATH.read_text()) if LIVE_PATH.exists() else None
     opp_by_seed = {1: None, 2: None, 3: 6, 4: 5, 5: 4, 6: 3}
     opp_seed = opp_by_seed.get(my_seed)
     body = []
-    if opp_seed:
+    if live and live.get("opp_team_id") in names:
+        body.append(live_matchup(live, models, names, team_id, my_seed))
+    elif opp_seed:
         opp = seeds[opp_seed - 1]
         p = playoffs.win_prob(models[team_id], models[opp])
         body.append(f"""<div><div class="eyebrow">Week {LEAGUE.playoff_weeks[0]} · Playoff quarterfinal</div>
@@ -232,9 +263,10 @@ def build(out: Path, season: int = LEAGUE.season, team_id: int = LEAGUE.my_team_
     weak = slots.iloc[0]
     rec = f"{int(me_row.wins)}-{int(me_row.losses)}" + (f"-{int(me_row.ties)}" if me_row.ties else "")
     tiles = [
+        ("Regular season", live["record"], f"Final · {live.get('seed', my_seed)} seed") if live and live.get("record") else
         ("Regular season", rec, f"{int(me_row['rank'])}th · {f1(me_row.points_for, 0)} points for"),
         ("Points per week", f1(c["mean"]), f"{abs(c['mean'] - c['avg_projected']):.1f} {'over' if c['mean'] >= c['avg_projected'] else 'under'} projection"),
-        ("Title odds", pct(mine.champion.iloc[0]) if len(mine) else "–",
+        ("Title odds" + (" before the playoffs" if live else ""), pct(mine.champion.iloc[0]) if len(mine) else "–",
          f"Semis {pct(mine.semifinal.iloc[0])} · Final {pct(mine.final.iloc[0])}" if len(mine) else "Not in the playoffs"),
         ("Weakest slot", escape(weak.slot), f"{abs(weak['diff']):.1f} {'under' if weak['diff'] < 0 else 'over'} projection a week"),
     ]
@@ -255,6 +287,10 @@ def build(out: Path, season: int = LEAGUE.season, team_id: int = LEAGUE.my_team_
         (f"{escape(worst.player)} keeps missing", f"{signed(worst.diff_per_start)} a start across {int(worst.starts)} starts. Lean elsewhere when it's close."),
         (f"{escape(weak.slot)} is the weak spot", f"Your {escape(weak.slot)} slot averages {f1(weak.avg_pts)} against {f1(weak.avg_proj)} projected."),
     ]
+    if live and live.get("moves"):
+        notes.insert(0, (f"Roster moves for week {live['week']}", "; ".join(escape(m) for m in live["moves"]) + "."))
+    if live and live.get("last_week"):
+        notes.insert(0, ("Last week", escape(live["last_week"]) + "."))
     if not ro.empty:
         bp = lineup.bench_points(ro, team_id)
         notes.append(("Points left on the bench", f"{f1(bp.left_on_bench.sum())} over weeks {int(bp.week.min())} to {int(bp.week.max())}; lineup efficiency {pct(bp.actual.sum() / bp.optimal.sum())}."))

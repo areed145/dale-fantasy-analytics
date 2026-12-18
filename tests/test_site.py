@@ -1,0 +1,27 @@
+import json
+
+from ffa import site
+
+
+def test_live_week_card(tmp_path, monkeypatch):
+    live = {"week": 15, "round": "Playoff quarterfinal", "as_of": "Dec 18", "record": "8-6", "seed": 4,
+            "opp_team_id": 2, "my_points": 35.38, "my_proj": 102.61, "opp_proj": 111.15,
+            "moves": ["Added Tommy Tremble (TE, CAR), dropped Isiah Pacheco"]}
+    lp = tmp_path / "live_week.json"
+    lp.write_text(json.dumps(live))
+    monkeypatch.setattr(site, "LIVE_PATH", lp)
+    site.build(tmp_path / "out")
+    html = (tmp_path / "out" / "index.html").read_text()
+    assert "Week 15 · Playoff quarterfinal" in html
+    assert "35.38 now · 102.61 projected" in html
+    assert "111.15 projected" in html
+    assert "8.5 behind on projections" in html
+    assert "Tommy Tremble" in html
+    assert ">8-6<" in html
+
+
+def test_without_live_week(tmp_path, monkeypatch):
+    monkeypatch.setattr(site, "LIVE_PATH", tmp_path / "missing.json")
+    site.build(tmp_path / "out")
+    html = (tmp_path / "out" / "index.html").read_text()
+    assert "expected" in html and "now ·" not in html
