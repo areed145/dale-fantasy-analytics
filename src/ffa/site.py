@@ -200,7 +200,10 @@ def live_matchup(live: dict, models: dict, names: dict, team_id: int, my_seed: i
                 f'<div class="note sub" style="margin:4px 0 0">{score}{f1(proj, 2)} projected</div></div>')
 
     opp_seed = live.get("opp_seed") or {4: 5, 5: 4, 3: 6, 6: 3}.get(live.get("seed") or my_seed)
-    gap = (my_proj or 0) - (opp_proj or 0)
+    projection_gap = ""
+    if my_proj is not None and opp_proj is not None:
+        gap = my_proj - opp_proj
+        projection_gap = f'<div class="sub" style="margin:0">Yahoo has us {abs(gap):.1f} {"ahead" if gap >= 0 else "behind"} on projections. Odds blend those projections with each team\'s season scoring.</div>'
     head = "Win this one and we&#39;re in the semis" if "quarter" in live.get("round", "").lower() else escape(live.get("round", "This week"))
     return f"""<div><div class="eyebrow">Week {live['week']} · {escape(live.get('round', ''))} · as of {escape(live.get('as_of', ''))}</div>
 <h1>{head}</h1></div>
@@ -208,7 +211,7 @@ def live_matchup(live: dict, models: dict, names: dict, team_id: int, my_seed: i
 {side(team_id, live.get('seed') or my_seed, live.get('my_points'), my_proj)}
 <div class="prob"><div class="legend"><span><span class="sw" style="background:{UP}"></span>Us {pct(p)}</span><span><span class="sw" style="background:{DOWN}"></span>Them {pct(1 - p)}</span></div>
 <div class="probbar" role="img" aria-label="Win probability {pct(p)}"><div style="width:{p * 100:.1f}%;background:{UP}"></div><div style="flex:1;background:{DOWN}"></div></div>
-<div class="sub" style="margin:0">Yahoo has us {abs(gap):.1f} {'ahead' if gap >= 0 else 'behind'} on projections. Odds blend those projections with each team's season scoring.</div></div>
+{projection_gap}</div>
 {side(opp, opp_seed, live.get('opp_points'), opp_proj, right=True)}</section>"""
 
 def build(out: Path, season: int = LEAGUE.season, team_id: int = LEAGUE.my_team_id) -> list[Path]:

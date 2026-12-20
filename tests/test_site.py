@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from ffa import site
 
 
@@ -25,3 +27,18 @@ def test_without_live_week(tmp_path, monkeypatch):
     site.build(tmp_path / "out")
     html = (tmp_path / "out" / "index.html").read_text()
     assert "expected" in html and "now ·" not in html
+
+
+@pytest.mark.parametrize("missing_projection", ["my_proj", "opp_proj"])
+def test_given_missing_projection_when_building_live_card_then_omits_gap(tmp_path, monkeypatch, missing_projection):
+    live = {"week": 15, "round": "Playoff quarterfinal", "as_of": "Dec 18", "record": "8-6", "seed": 4,
+            "opp_team_id": 2, "my_points": 35.38, "my_proj": 102.61, "opp_proj": 111.15}
+    live[missing_projection] = None
+    lp = tmp_path / "live_week.json"
+    lp.write_text(json.dumps(live))
+    monkeypatch.setattr(site, "LIVE_PATH", lp)
+
+    site.build(tmp_path / "out")
+
+    html = (tmp_path / "out" / "index.html").read_text()
+    assert "Yahoo has us" not in html
