@@ -2,20 +2,21 @@
   "_note": "Hand-entered from the Yahoo app; the site shows it on This week. Update or delete it each week.",
   "week": 16,
   "round": "Playoff semifinal",
-  "as_of": "Dec 23, 6 AM, before the Lions DEF swap",
+  "as_of": "Dec 23, 6 AM, with the Etienne swap; Lions DEF projection not counted",
   "record": "8-6",
   "seed": 4,
   "opp_team_id": 5,
   "opp_seed": 1,
   "my_points": null,
   "opp_points": null,
-  "my_proj": 112.79,
+  "my_proj": 118.27,
   "opp_proj": 111.99,
   "moves": [
+    "Lineup: London moved to WR and Etienne to flex, Tate (ankle) to the bench",
     "Tre Tucker (WR, LV) claim went through",
     "Added the Lions DEF; dropped the 49ers DEF and Tommy Tremble, which leaves one open bench spot",
     "The 49ers are on waivers for 2 days; re-add them for week 17 once they clear",
-    "Tate (ankle) and London (concussion) are questionable"
+    "London (concussion) is questionable"
   ],
   "last_week": "Week 15 quarterfinal: beat BrentC's Team 107.08 to 106.94 (Yahoo hadn't finalized it as of Dec 21, so a stat correction could still flip it). Dapper Dans beat Klabooze 121.56 to 95.26"
 }
