@@ -204,7 +204,10 @@ def live_matchup(live: dict, models: dict, names: dict, team_id: int, my_seed: i
     if my_proj is not None and opp_proj is not None:
         gap = my_proj - opp_proj
         projection_gap = f'<div class="sub" style="margin:0">Yahoo has us {abs(gap):.1f} {"ahead" if gap >= 0 else "behind"} on projections. Odds blend those projections with each team\'s season scoring.</div>'
-    head = "Win this one and we&#39;re in the semis" if "quarter" in live.get("round", "").lower() else escape(live.get("round", "This week"))
+    rnd = live.get("round", "").lower()
+    head = ("Win this one and we&#39;re in the semis" if "quarter" in rnd else
+            "Win this one and we&#39;re in the final" if "semi" in rnd else
+            "Win this one for the title" if "final" in rnd else escape(live.get("round", "This week")))
     return f"""<div><div class="eyebrow">Week {live['week']} · {escape(live.get('round', ''))} · as of {escape(live.get('as_of', ''))}</div>
 <h1>{head}</h1></div>
 <section class="card matchup" aria-label="Matchup">

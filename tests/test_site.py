@@ -42,3 +42,14 @@ def test_given_missing_projection_when_building_live_card_then_omits_gap(tmp_pat
 
     html = (tmp_path / "out" / "index.html").read_text()
     assert "Yahoo has us" not in html
+
+
+def test_semifinal_headline(tmp_path, monkeypatch):
+    live = {"week": 16, "round": "Playoff semifinal", "as_of": "Dec 23", "seed": 4, "opp_team_id": 5, "opp_seed": 1,
+            "my_proj": 112.79, "opp_proj": 111.99}
+    lp = tmp_path / "live_week.json"
+    lp.write_text(json.dumps(live))
+    monkeypatch.setattr(site, "LIVE_PATH", lp)
+    site.build(tmp_path / "out")
+    html = (tmp_path / "out" / "index.html").read_text()
+    assert "in the final" in html and "1 seed" in html and "0.8 ahead on projections" in html
