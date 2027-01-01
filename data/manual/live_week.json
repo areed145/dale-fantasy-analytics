@@ -1,22 +1,23 @@
 {
   "_note": "Hand-entered from the Yahoo app; the site shows it on This week. Update or delete it each week.",
-  "week": 16,
-  "round": "Playoff semifinal",
-  "as_of": "Dec 27, 10:17 AM CT",
+  "week": 17,
+  "round": "Third-place game",
+  "as_of": "Jan 1, 12:10 PM CT",
   "record": "8-6",
   "seed": 4,
-  "opp_team_id": 5,
-  "opp_seed": 1,
-  "my_points": 3.0,
-  "opp_points": 66.5,
-  "my_proj": 115.1,
-  "opp_proj": 117.4,
+  "opp_team_id": 10,
+  "opp_seed": 2,
+  "my_points": 0.0,
+  "opp_points": 19.4,
+  "my_proj": 122.6,
+  "opp_proj": 118.0,
+  "title_result": "Out: lost the semifinal",
   "moves": [
-    "Added Elic Ayomanor (WR, TEN) and started him at WR; dropped Tre Tucker",
-    "London (concussion) and Tate (ankle) are out and on the bench; Etienne at flex",
-    "Added the Bills DEF for week 17; the Lions start in week 16",
-    "Dropped the 49ers DEF and Tommy Tremble earlier in the week",
-    "Dak in a Box still has Hubbard, McCaffrey and Sean Tucker to play; we have everyone but Santos"
+    "Lineup: Purdy, Gibbs, Jeanty, McConkey, London, Fannin, Etienne at flex, Matt Gay at K, Bills DEF",
+    "Added Tank Bigsby (RB, PHI) as a late-game backup for Gibbs; dropped Tate (out)",
+    "Added Matt Gay and dropped the Lions DEF; Gay starts over Santos",
+    "London back in at WR after clearing the concussion protocol; Metcalf to the bench",
+    "The final is Dak in a Box vs Dapper Dans; the season ends Monday, Jan 4"
   ],
-  "last_week": "Week 15 quarterfinal: beat BrentC's Team 107.08 to 106.94 (final). Dapper Dans beat Klabooze 121.56 to 95.26"
+  "last_week": "Week 16 semifinal: lost 86.74 to 110.80 to Dak in a Box. Dapper Dans beat Bourdeau Bros 97.52 to 82.00"
 }
