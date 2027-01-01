@@ -207,6 +207,7 @@ def live_matchup(live: dict, models: dict, names: dict, team_id: int, my_seed: i
     rnd = live.get("round", "").lower()
     head = ("Win this one and we&#39;re in the semis" if "quarter" in rnd else
             "Win this one and we&#39;re in the final" if "semi" in rnd else
+            "Win this one for third place" if "third" in rnd or "3rd" in rnd else
             "Win this one for the title" if "final" in rnd else escape(live.get("round", "This week")))
     return f"""<div><div class="eyebrow">Week {live['week']} · {escape(live.get('round', ''))} · as of {escape(live.get('as_of', ''))}</div>
 <h1>{head}</h1></div>
@@ -272,6 +273,7 @@ def build(out: Path, season: int = LEAGUE.season, team_id: int = LEAGUE.my_team_
         ("Regular season", live["record"], f"Final · {live.get('seed', my_seed)} seed") if live and live.get("record") else
         ("Regular season", rec, f"{int(me_row['rank'])}th · {f1(me_row.points_for, 0)} points for"),
         ("Points per week", f1(c["mean"]), f"{abs(c['mean'] - c['avg_projected']):.1f} {'over' if c['mean'] >= c['avg_projected'] else 'under'} projection"),
+        ("Title", "Out", escape(live["title_result"].split(": ", 1)[-1]).capitalize()) if live and live.get("title_result") else
         ("Title odds" + (" before the playoffs" if live else ""), pct(mine.champion.iloc[0]) if len(mine) else "–",
          f"Semis {pct(mine.semifinal.iloc[0])} · Final {pct(mine.final.iloc[0])}" if len(mine) else "Not in the playoffs"),
         ("Weakest slot", escape(weak.slot), f"{abs(weak['diff']):.1f} {'under' if weak['diff'] < 0 else 'over'} projection a week"),

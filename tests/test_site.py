@@ -53,3 +53,15 @@ def test_semifinal_headline(tmp_path, monkeypatch):
     site.build(tmp_path / "out")
     html = (tmp_path / "out" / "index.html").read_text()
     assert "in the final" in html and "1 seed" in html and "0.8 ahead on projections" in html
+
+
+def test_third_place_game_and_title_result(tmp_path, monkeypatch):
+    live = {"week": 17, "round": "Third-place game", "as_of": "Jan 1", "seed": 4, "opp_team_id": 10, "opp_seed": 2,
+            "my_proj": 122.6, "opp_proj": 118.0, "title_result": "Out: lost the semifinal"}
+    lp = tmp_path / "live_week.json"
+    lp.write_text(json.dumps(live))
+    monkeypatch.setattr(site, "LIVE_PATH", lp)
+    site.build(tmp_path / "out")
+    html = (tmp_path / "out" / "index.html").read_text()
+    assert "Win this one for third place" in html
+    assert ">Out<" in html and "Lost the semifinal" in html
